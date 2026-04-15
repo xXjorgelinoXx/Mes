@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para mi Peque 💖</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+    background: black;
+}
+
+.story {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+/* ZONA DE TOQUE */
+.touch {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 50%;
+    z-index: 5;
+}
+.left { left: 0; }
+.right { right: 0; }
+
+/* IMAGEN */
+.fondo {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* VIDEO */
+video {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+}
+
+.overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.45);
+}
+
+.texto {
+    position: absolute;
+    bottom: 120px;
+    left: 20px;
+    right: 20px;
+    color: white;
+    font-size: 24px;
+    animation: fade 0.5s;
+}
+
+@keyframes fade {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+.barras {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    gap: 5px;
+}
+
+.barra {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.progreso {
+    height: 100%;
+    width: 0%;
+    background: white;
+}
+
+.usuario {
+    position: absolute;
+    top: 25px;
+    left: 15px;
+    color: white;
+    font-size: 14px;
+}
+
+/* FINAL */
+.final {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: black;
+    color: white;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.boton {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: #ff4d6d;
+    border: none;
+    border-radius: 25px;
+    color: white;
+    font-size: 18px;
+    z-index: 20;
+}
+</style>
+</head>
+
+<body>
+
+<div class="story" id="story">
+
+    <!-- ZONAS DE TOQUE -->
+    <div class="touch left" onclick="anterior()"></div>
+    <div class="touch right" onclick="siguiente()"></div>
+
+    <!-- FOTO -->
+    <img id="imagen" class="fondo" src="foto1.jpg">
+
+    <!-- VIDEO FINAL -->
+    <video id="videoFinal" playsinline>
+        <source src="video.mov" type="video/mp4">
+        <source src="video.mp4" type="video/mp4">
+    </video>
+
+    <div class="overlay"></div>
+
+    <div class="barras" id="barras"></div>
+
+    <div class="usuario">Para ti, Peque 💖</div>
+
+    <div class="texto" id="texto"></div>
+
+</div>
+
+<!-- FINAL -->
+<div class="final" id="final">
+    <h1>Te amo, Peque 💖</h1>
+    <p>Gracias por hacerme tan feliz 🥺</p>
+    <button class="boton" onclick="activarVideo(event)">
+        Tócame 💌
+    </button>
+</div>
+
+<script>
+const textos = [
+    "Tengo algo que decirte...",
+    "Todo empezó el 19 de junio 💬",
+    "Y sin darme cuenta te volviste alguien muy importante 💕",
+    "El 15 de diciembre cambió todo 💖",
+    "Desde ese día eres mi novia y mi lugar favorito ✨",
+    "Hoy celebramos otro mes juntos 🥺",
+    "Y no quiero que sean pocos...",
+    "Quiero muchísimos más contigo 💞",
+    "Eres lo mejor que me ha pasado ❤️"
+];
+
+const imagenes = [
+    "foto1.jpg",
+    "foto2.jpg",
+    "foto3.jpg",
+    "foto4.jpg",
+    "foto5.jpg",
+    "foto6.jpg",
+    "foto7.jpg",
+    "foto8.jpg",
+    "foto9.jpg"
+];
+
+let index = 0;
+let duracion = 3000;
+let interval;
+
+const contenedor = document.getElementById("barras");
+
+/* Crear barras */
+textos.forEach(() => {
+    let barra = document.createElement("div");
+    barra.classList.add("barra");
+
+    let prog = document.createElement("div");
+    prog.classList.add("progreso");
+
+    barra.appendChild(prog);
+    contenedor.appendChild(barra);
+});
+
+const progresos = document.querySelectorAll(".progreso");
+
+/* Reset barras */
+function resetBarras() {
+    progresos.forEach(p => {
+        p.style.transition = "none";
+        p.style.width = "0%";
+    });
+}
+
+/* Mostrar story */
+function mostrarStory() {
+    resetBarras();
+
+    document.getElementById("texto").innerText = textos[index];
+    document.getElementById("imagen").src = imagenes[index];
+
+    setTimeout(() => {
+        progresos[index].style.transition = "width 3s linear";
+        progresos[index].style.width = "100%";
+    }, 50);
+
+    interval = setTimeout(() => {
+        siguiente();
+    }, duracion);
+}
+
+/* Siguiente */
+function siguiente() {
+    clearTimeout(interval);
+
+    if (index < textos.length - 1) {
+        index++;
+        mostrarStory();
+    } else {
+        terminar();
+    }
+}
+
+/* Anterior */
+function anterior() {
+    clearTimeout(interval);
+
+    if (index > 0) {
+        index--;
+        mostrarStory();
+    }
+}
+
+/* FINAL */
+function terminar() {
+    document.getElementById("imagen").style.display = "none";
+    document.getElementById("story").style.display = "none";
+    document.getElementById("final").style.display = "flex";
+}
+
+/* VIDEO FINAL */
+function activarVideo(e) {
+    e.stopPropagation();
+
+    const video = document.getElementById("videoFinal");
+
+    document.getElementById("final").style.display = "none";
+    document.getElementById("story").style.display = "block";
+
+    video.style.display = "block";
+    video.currentTime = 0;
+    video.muted = false;
+    video.play();
+}
+
+/* Iniciar */
+mostrarStory();
+</script>
+
+</body>
+</html>
